@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính điểm xét tuyển</title>
+<meta name="claude:search" content="Công cụ tính điểm xét tuyển đại học: nhập điểm thi tốt nghiệp THPT, học bạ, ĐGNL và IELTS, trang tính điểm theo công thức của từng trường và ngành rồi so với điểm chuẩn các năm trước để ước lượng khả năng đậu. Giao diện trắng với điểm nhấn đỏ, cột nhập điểm bên trái, danh sách trường và ngành kèm thanh khả năng đậu bên phải. Còn gọi là máy tính điểm chuẩn, dự đoán đậu đại học.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band dau">
+  <div class="khung">
+    <span class="tab">Mùa tuyển sinh 2027</span>
+    <h1>Bạn có đậu ngành mình muốn không?</h1>
+    <p class="lede">Nhập điểm của bạn một lần. Trang tính điểm xét tuyển theo công thức riêng của từng trường, rồi so với điểm chuẩn các năm trước để ước lượng khả năng đậu.</p>
+    <p class="mau-canh-bao"><strong>Bản thử với dữ liệu mẫu.</strong> Tên trường là thật nhưng công thức và điểm chuẩn chỉ để minh họa, chưa phải số liệu chính thức. Đừng dùng để quyết định nguyện vọng.</p>
+  </div>
+</header>
+
+<main class="band than">
+  <div class="khung luoi">
+    <form id="form-diem" class="cot-nhap" autocomplete="off">
+      <fieldset>
+        <legend>Điểm thi tốt nghiệp THPT</legend>
+        <div class="o-mon" id="o-thpt"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Học bạ</legend>
+        <p class="goi-y">Điểm trung bình cả năm của lớp 10, 11 và 12 cho từng môn.</p>
+        <div class="o-mon" id="o-hocba"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Đánh giá năng lực và IELTS</legend>
+        <div class="o-mon rong">
+          <label for="dgnl-hcm">ĐGNL ĐHQG-HCM (V-ACT)<input id="dgnl-hcm" name="dgnl-hcm" type="number" inputmode="decimal" min="0" max="1200" step="1" placeholder="0 đến 1200"></label>
+          <label for="ielts">IELTS<input id="ielts" name="ielts" type="number" inputmode="decimal" min="0" max="9" step="0.5" placeholder="0 đến 9"></label>
+          <label for="dgnl-hsa">ĐGNL ĐHQG Hà Nội (HSA)<input id="dgnl-hsa" name="dgnl-hsa" type="number" inputmode="decimal" min="0" max="150" step="1" placeholder="0 đến 150"></label>
+          <label for="dgnl-tsa">Đánh giá tư duy (TSA)<input id="dgnl-tsa" name="dgnl-tsa" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0 đến 100"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Ưu tiên</legend>
+        <div class="o-mon rong">
+          <label for="khuVuc">Khu vực<select id="khuVuc" name="khuVuc"></select></label>
+          <label for="doiTuong">Đối tượng<select id="doiTuong" name="doiTuong"></select></label>
+        </div>
+      </fieldset>
+      <div class="nut-hang">
+        <button type="button" id="nut-vi-du">Điền điểm ví dụ</button>
+        <button type="button" id="nut-xoa" class="phu">Xóa hết</button>
+      </div>
+      <p class="goi-y" id="trang-thai-luu"></p>
+    </form>
+
+    <section class="cot-ket-qua" aria-labelledby="tieu-de-kq">
+      <h2 id="tieu-de-kq">Khả năng đậu của bạn</h2>
+      <div class="loc">
+        <label for="loc-truong">Trường<select id="loc-truong"></select></label>
+        <label for="loc-nganh">Ngành<select id="loc-nganh"></select></label>
+        <label class="hop" for="an-thieu"><input type="checkbox" id="an-thieu" checked> Ẩn phương thức còn thiếu điểm</label>
+      </div>
+      <p id="tom-tat" class="tom-tat"></p>
+      <ol id="ds-ket-qua" class="ds"></ol>
+      <details class="cach-uoc">
+        <summary>Khả năng đậu được ước lượng thế nào?</summary>
+        <p>Điểm chuẩn dự kiến là trung bình các năm trước, năm gần nhất được tính nặng hơn. Mức dao động lấy từ độ chênh giữa các năm (ít nhất 1,5% thang điểm). Khả năng đậu là xác suất điểm của bạn cao hơn điểm chuẩn năm tới nếu điểm chuẩn dao động như các năm trước. Con số không bao giờ là 0% hay 100%, vì điểm chuẩn mỗi năm phụ thuộc số hồ sơ, chỉ tiêu và độ khó đề.</p>
+        <p>Điểm ưu tiên khu vực và đối tượng theo quy chế từ năm 2025: tổng điểm từ 22,5 trở lên (thang 30) thì ưu tiên giảm dần theo công thức (30 − tổng điểm) ÷ 7,5 × mức ưu tiên.</p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer class="band chan">
+  <div class="khung">Dữ liệu mẫu cập nhật ngày 19/12/2026. Khi có đề án tuyển sinh 2027 của từng trường, dữ liệu sẽ được thay bằng số liệu chính thức kèm đường dẫn nguồn.</div>
+</footer>
+
+<script src="js/tinh-diem.js"></script>
+<script src="js/du-lieu.js"></script>
+<!-- Mỗi trường một file. Thêm trường mới: tạo file trong data/truong/ rồi thêm một dòng ở đây. -->
+<script src="data/truong/bk-hcm.js"></script>
+<script src="data/truong/uit.js"></script>
+<script src="data/truong/ueh.js"></script>
+<script src="data/truong/tdtu.js"></script>
+<script src="data/truong/ump.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
