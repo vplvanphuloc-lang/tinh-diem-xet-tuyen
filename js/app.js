@@ -11,6 +11,7 @@
   const VI_DU = {
     'thpt-toan': 8.6, 'thpt-van': 7.5, 'thpt-anh': 8.2, 'thpt-ly': 8.25, 'thpt-hoa': 8.5, 'thpt-sinh': '',
     'hocba-toan': 9.1, 'hocba-van': 8.4, 'hocba-anh': 8.9, 'hocba-ly': 8.9, 'hocba-hoa': 8.8,
+    'tb-l10': 8.6, 'tb-l11': 8.8, 'tb-l12': 9.0,
     'dgnl-hcm': 905, ielts: 6.5, khuVuc: 'KV2', doiTuong: 'none'
   };
 
@@ -62,7 +63,8 @@
     MON_HOCBA.forEach((m) => { hocba[m] = f['hocba-' + m]; });
     return {
       thpt, hocba,
-      dgnl: { hcm: f['dgnl-hcm'], hsa: f['dgnl-hsa'], tsa: f['dgnl-tsa'] },
+      dgnl: { hcm: f['dgnl-hcm'] },
+      tbNam: { l10: f['tb-l10'], l11: f['tb-l11'], l12: f['tb-l12'] },
       ielts: f.ielts, khuVuc: f.khuVuc, doiTuong: f.doiTuong
     };
   }
@@ -80,26 +82,47 @@
     return ok;
   }
 
+  const tenMien = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'nguồn'; } };
+  const linkNguon = (ds) => (ds || []).filter((u) => /^https?:\/\//.test(u))
+    .map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tenMien(u))}</a>`).join(', ');
+
+  function lichSuHtml(r) {
+    const ul = r.uocLuong;
+    const ds = ul.nam.map((n, i) => {
+      const qd = ul.quyDoi && ul.theoPhoDiem.daQuyDoi[i] && n !== ul.theoPhoDiem.namDich
+        ? ` <span class="qd">(≈ ${T.fmt(ul.quyDoi[i])} theo phổ điểm ${esc(ul.theoPhoDiem.namDich)})</span>` : '';
+      return `<span>${esc(n)}: <b>${T.fmt(ul.gt[i])}</b>${qd}</span>`;
+    }).join('');
+    const khac = (r.nganh.lichSuKhac || []).map((k) => `<span class="cu">${esc(k.nam)}: ${T.fmt(k.diem)}/${esc(k.thang)} (cách tính cũ)</span>`).join('');
+    return ds + khac;
+  }
+
   function the(r) {
     const pt = r.phuongThuc;
     const dau = `<p class="truong">${esc(r.truong.ten)}${r.truong.laMau ? '<span class="mau">Dữ liệu mẫu</span>' : ''}</p>
       <h3>${esc(r.nganh.ten)}</h3><p class="pt">${esc(pt.ten)}</p>`;
-    const ls = r.uocLuong.nam.map((n, i) => `<span>${esc(n)}: <b>${T.fmt(r.uocLuong.gt[i])}</b></span>`).join('');
+    const nguon = linkNguon(r.nganh.nguon);
+    const ghiChu = [pt.ghiChu, ...(r.nganh.canhBao || [])].filter(Boolean).map((g) => `<li>${esc(g)}</li>`).join('');
+    const chiTietThem = `${ghiChu ? `<p class="luu-y-tieu-de">Lưu ý</p><ul>${ghiChu}</ul>` : ''}${nguon ? `<p class="nguon">Nguồn điểm chuẩn: ${nguon}</p>` : ''}`;
     if (r.thieu) {
       return `<li class="kq"><div>${dau}</div><div></div>
         <p class="thieu">Cần thêm: <b>${r.thieu.map(esc).join(', ')}</b></p>
-        <div class="lich-su">Điểm chuẩn các năm ${ls}</div></li>`;
+        <div class="lich-su">Điểm chuẩn ${lichSuHtml(r)}</div></li>`;
     }
     const k = r.khaNang;
     const pct = Math.round(k.xacSuat * 100);
     const lech = k.chenhLech >= 0 ? `cao hơn ${T.fmt(k.chenhLech)}` : `thấp hơn ${T.fmt(-k.chenhLech)}`;
+    const so1Nam = r.uocLuong.nam.length === 1 ? ' Mới có một năm cùng cách tính nên dự đoán còn rộng.' : '';
+    const th = r.thuHang;
+    const thuHang = th ? `<p class="thu-hang">Điểm thi THPT tổ hợp ${esc(th.toHop)} của bạn (${T.fmt(th.diem30)}) xếp khoảng <b>top ${th.top < 0.01 ? 'dưới 1' : T.fmt(th.top * 100, th.top < 0.1 ? 1 : 0)}%</b> theo phổ điểm ${esc(th.nam)}.</p>` : '';
     return `<li class="kq">
       <div>${dau}</div>
       <div class="so"><div class="diem">${T.fmt(r.diem)}</div><div class="sub">điểm của bạn / ${pt.thang}</div></div>
       <div class="thanh ${k.muc.ma}"><div class="vach" role="img" aria-label="Khả năng đậu khoảng ${pct}%"><i style="width:${pct}%"></i></div>
         <span class="nhan">${esc(k.muc.ten)}, khoảng ${pct}%</span></div>
-      <div class="lich-su"><span>Điểm chuẩn dự kiến <b>${T.fmt(r.uocLuong.duKien)}</b>, bạn ${lech}</span>${ls}</div>
-      <details><summary>Cách tính điểm</summary><ul>${r.chiTiet.map((c) => `<li>${esc(c)}</li>`).join('')}<li>Tổng: ${T.fmt(r.diem)}/${pt.thang}</li></ul></details>
+      <div class="lich-su"><span>Điểm chuẩn dự kiến <b>${T.fmt(r.uocLuong.duKien)}</b>, bạn ${lech}.${so1Nam}</span>${lichSuHtml(r)}</div>
+      ${thuHang}
+      <details><summary>Cách tính điểm và nguồn</summary><ul>${r.chiTiet.map((c) => `<li>${esc(c)}</li>`).join('')}<li>Tổng: ${T.fmt(r.diem)}/${pt.thang}</li></ul>${chiTietThem}</details>
     </li>`;
   }
 
@@ -107,7 +130,7 @@
   function ve() {
     kiemTra();
     const f = docForm();
-    const kq = T.danhGia(sangDauVao(f), DS, { truong: $('loc-truong').value || null, nganh: $('loc-nganh').value || null });
+    const kq = T.danhGia(sangDauVao(f), DS, { truong: $('loc-truong').value || null, nganh: $('loc-nganh').value || null }, window.DuLieu.phoDiem);
     const coDiem = kq.filter((r) => !r.thieu);
     const hien = $('an-thieu').checked ? coDiem : kq;
     const tot = coDiem.filter((r) => r.khaNang.xacSuat >= 0.6).length;

@@ -1,25 +1,182 @@
-/* DỮ LIỆU MẪU: số liệu minh họa, KHÔNG phải điểm chuẩn thật. */
+/* Sinh tự động bởi tools/tao-du-lieu.py từ bảng dữ liệu thu thập. Sửa công thức trong CAU_HINH của script rồi chạy lại. */
 DuLieu.themTruong({
-  id: 'tdtu',
-  ten: 'Trường ĐH Tôn Đức Thắng',
-  maTruong: 'DTT',
-  khuVuc: 'TP.HCM',
-  laMau: true,
-  capNhat: '2026-12-19',
-  nguon: '',
-  phuongThuc: [
-    { id: 'thpt', ten: 'Điểm thi tốt nghiệp THPT', thang: 30,
-      thanhPhan: [{ nguon: 'thpt', toHop: ['A00', 'A01', 'D01'] }] },
-    { id: 'hocba', ten: 'Học bạ THPT (IELTS được quy đổi thay môn Anh)', thang: 30,
-      thanhPhan: [{ nguon: 'hocba', toHop: ['A00', 'A01', 'D01'] }],
-      ieltsThayAnh: { '5.0': 8.0, '5.5': 8.5, '6.0': 9.0, '6.5': 9.5, '7.0': 10 } },
-    { id: 'thpt-anh2', ten: 'Điểm thi THPT, Tiếng Anh nhân đôi (quy về thang 30)', thang: 30,
-      thanhPhan: [{ nguon: 'thpt', toHop: ['D01', 'A01'], heSo: { anh: 2 } }] }
+  "id": "tdtu",
+  "ten": "Trường ĐH Tôn Đức Thắng",
+  "maTruong": "DTT",
+  "khuVuc": "Miền Nam",
+  "laMau": false,
+  "capNhat": "2026-12-19",
+  "nguon": [
+    "https://diemthi.tuyensinh247.com/de-an-tuyen-sinh/dai-hoc-ton-duc-thang-DTT.html",
+    "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
   ],
-  nganh: [
-    { ma: '7480103', ten: 'Kỹ thuật phần mềm', diemChuan: {
-      thpt: { 2024: 26.5, 2025: 26.0, 2026: 26.8 }, hocba: { 2024: 28.5, 2025: 28.6, 2026: 28.8 } } },
-    { ma: '7220201', ten: 'Ngôn ngữ Anh', diemChuan: {
-      'thpt-anh2': { 2024: 25.5, 2025: 25.0, 2026: 25.9 }, hocba: { 2024: 28.0, 2025: 28.2, 2026: 28.4 } } }
+  "trangThai": "Đã xác minh; mức ƯT quy đổi thang 100/1200 chưa thấy",
+  "phuongThuc": [
+    {
+      "id": "thpt-hb",
+      "ten": "THPT 75% + học bạ 25% (môn chính nhân đôi)",
+      "thang": 100,
+      "thanhPhan": [
+        {
+          "nguon": "thpt",
+          "toHop": [
+            "A00",
+            "A01",
+            "D01"
+          ],
+          "trongSo": 0.75,
+          "heSo": {
+            "toan": 2
+          }
+        },
+        {
+          "nguon": "hocba",
+          "toHop": [
+            "A00",
+            "A01",
+            "D01"
+          ],
+          "trongSo": 0.25,
+          "heSo": {
+            "toan": 2
+          }
+        }
+      ],
+      "ghiChu": "Trang lấy Toán làm môn chính nhân đôi; ngành Ngôn ngữ Anh, Luật dùng môn chính khác nên điểm là gần đúng. Quy đổi chứng chỉ tiếng Anh chưa tính."
+    },
+    {
+      "id": "vact",
+      "ten": "Điểm ĐGNL V-ACT",
+      "thang": 1200,
+      "thanhPhan": [
+        {
+          "nguon": "dgnl",
+          "bai": "hcm",
+          "trongSo": 1
+        }
+      ]
+    }
+  ],
+  "nganh": [
+    {
+      "ma": "duoc-hoc",
+      "ten": "Dược học",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 65.75
+        },
+        "vact": {
+          "2026": 772.82
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "khoa-hoc-may-tinh",
+      "ten": "Khoa học Máy tính",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 71.2
+        },
+        "vact": {
+          "2026": 821.01
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "kinh-doanh-quoc-te",
+      "ten": "Kinh doanh quốc tế",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 76.45
+        },
+        "vact": {
+          "2026": 900.71
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "ke-toan",
+      "ten": "Kế toán",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 70.8
+        },
+        "vact": {
+          "2026": 823.25
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "ky-thuat-phan-mem",
+      "ten": "Kỹ thuật Phần mềm",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 68.5
+        },
+        "vact": {
+          "2026": 785.65
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "luat",
+      "ten": "Luật",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 66.45
+        },
+        "vact": {
+          "2026": 771.54
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "marketing",
+      "ten": "Marketing",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 76.75
+        },
+        "vact": {
+          "2026": 902.53
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    },
+    {
+      "ma": "ngon-ngu-anh",
+      "ten": "Ngôn ngữ Anh",
+      "diemChuan": {
+        "thpt-hb": {
+          "2026": 76.77
+        },
+        "vact": {
+          "2026": 911.52
+        }
+      },
+      "nguon": [
+        "https://diemthi.tuyensinh247.com/diem-chuan/dai-hoc-ton-duc-thang-DTT.html"
+      ]
+    }
   ]
 });

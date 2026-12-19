@@ -19,10 +19,16 @@
     A00: ['toan', 'ly', 'hoa'],
     A01: ['toan', 'ly', 'anh'],
     B00: ['toan', 'hoa', 'sinh'],
+    B08: ['toan', 'sinh', 'anh'],
     C00: ['van', 'su', 'dia'],
     C01: ['van', 'toan', 'ly'],
+    C03: ['van', 'toan', 'su'],
     D01: ['van', 'toan', 'anh'],
-    D07: ['toan', 'hoa', 'anh']
+    D07: ['toan', 'hoa', 'anh'],
+    D14: ['van', 'su', 'anh'],
+    X06: ['toan', 'ly', 'tin'],
+    X25: ['toan', 'anh', 'gdktpl'],
+    X26: ['toan', 'anh', 'tin']
   };
 
   const BAI_DGNL = {
@@ -40,8 +46,8 @@
   };
   const DOI_TUONG = {
     none: { ten: 'Không thuộc diện ưu tiên', diem: 0 },
-    UT1: { ten: 'Nhóm UT1 (đối tượng 01 đến 04)', diem: 2 },
-    UT2: { ten: 'Nhóm UT2 (đối tượng 05 đến 07)', diem: 1 }
+    UT1: { ten: 'Nhóm UT1', diem: 2 },
+    UT2: { ten: 'Nhóm UT2', diem: 1 }
   };
 
   const so = (v) => {
@@ -93,15 +99,15 @@
       }
       if (thieu.length) { thieuTheoToHop.push({ ma, thieu }); continue; }
       const diem30 = (tong / tongHs) * 3;
-      if (!tot || diem30 > tot.diem30) tot = { toHop: ma, diem30, chiTiet };
+      if (!tot || diem30 > tot.diem30) tot = { toHop: ma, diem30, chiTiet, coHeSo: tongHs !== 3 };
     }
     if (tot) return tot;
-    // Báo những môn còn thiếu của tổ hợp thiếu ít nhất.
     thieuTheoToHop.sort((a, b) => a.thieu.length - b.thieu.length);
     return { thieu: thieuTheoToHop.length ? thieuTheoToHop[0].thieu : ['tổ hợp môn'] };
   }
 
   const TEN_NGUON = { thpt: 'điểm thi THPT', hocba: 'học bạ' };
+  const hoa = (s) => s[0].toUpperCase() + s.slice(1);
 
   // Một thành phần của công thức, trả về tỉ lệ 0..1 so với điểm tối đa của thành phần đó.
   function tinhThanhPhan(input, tp, pt) {
@@ -109,8 +115,8 @@
       const r = tinhToHop(input, tp.nguon, tp.toHop, tp.heSo, pt);
       if (r.thieu) return { thieu: r.thieu.map((m) => `${m} (${TEN_NGUON[tp.nguon]})`) };
       return {
-        tiLe: r.diem30 / 30,
-        moTa: `${TEN_NGUON[tp.nguon][0].toUpperCase() + TEN_NGUON[tp.nguon].slice(1)}, tổ hợp ${r.toHop}: ${r.chiTiet.join(' + ')} = ${fmt(r.diem30)}/30`
+        tiLe: r.diem30 / 30, toHop: r.toHop, diem30: r.diem30,
+        moTa: `${hoa(TEN_NGUON[tp.nguon])}, tổ hợp ${r.toHop}: ${r.chiTiet.join(' + ')} → ${fmt(r.diem30)}/30${r.coHeSo ? ' (đã quy về thang 30)' : ''}`
       };
     }
     if (tp.nguon === 'dgnl') {
@@ -118,6 +124,19 @@
       const v = so((input.dgnl || {})[tp.bai]);
       if (v === null) return { thieu: [bai.ten] };
       return { tiLe: Math.min(v / bai.thang, 1), moTa: `${bai.ten}: ${fmt(v)}/${bai.thang}` };
+    }
+    if (tp.nguon === 'tbnam') {
+      // Điểm trung bình cả năm (mọi môn) của lớp 10, 11, 12 với hệ số theo năm.
+      const hs = tp.heSoNam || { l10: 1, l11: 1, l12: 1 };
+      let s = 0, w = 0;
+      const thieu = [], ct = [];
+      for (const [k, h] of Object.entries(hs)) {
+        const v = so((input.tbNam || {})[k]);
+        if (v === null) { thieu.push(`Điểm TB cả năm lớp ${k.slice(1)}`); continue; }
+        s += v * h; w += h; ct.push(`lớp ${k.slice(1)} ${fmt(v)}${h !== 1 ? ' × ' + h : ''}`);
+      }
+      if (thieu.length) return { thieu };
+      return { tiLe: (s / w) / 10, moTa: `Điểm TB các năm THPT: ${ct.join(', ')} → ${fmt(s / w)}/10` };
     }
     if (tp.nguon === 'ielts') {
       const v = so(input.ielts);
@@ -133,7 +152,7 @@
   /*
    * Điểm ưu tiên theo quy chế từ 2025: thí sinh đạt từ 22,5 (thang 30) trở lên
    * được hưởng ưu tiên giảm dần: [(30 − tổng điểm)/7,5] × mức ưu tiên.
-   * Với thang khác 30, quy về thang 30 để tính rồi đổi ngược lại.
+   * Với thang khác 30 (100, 1200), mức và ngưỡng 75% được quy đổi theo tỉ lệ.
    */
   function diemUuTien(tong, thang, input) {
     const muc = ((KHU_VUC[input.khuVuc] || KHU_VUC.KV3).diem) + ((DOI_TUONG[input.doiTuong] || DOI_TUONG.none).diem);
@@ -143,54 +162,107 @@
     return { diem: ut30 * thang / 30, muc, giam: t30 >= 22.5 };
   }
 
-  function tinhPhuongThuc(input, pt) {
-    const thanhPhan = [];
-    const thieu = [];
-    const dk = pt.dieuKien || {};
-    if (dk.ieltsToiThieu && !((so(input.ielts) ?? 0) >= dk.ieltsToiThieu)) {
-      thieu.push(`IELTS từ ${fmt(dk.ieltsToiThieu, 1)} (điều kiện của phương thức)`);
-    }
-    for (const tp of pt.thanhPhan) {
+  // Tính một phương án (một danh sách thành phần có trọng số).
+  function tinhPhuongAn(input, dsThanhPhan, pt) {
+    const thanhPhan = [], thieu = [];
+    for (const tp of dsThanhPhan) {
       const r = tinhThanhPhan(input, tp, pt);
       if (r.thieu) thieu.push(...r.thieu);
       else thanhPhan.push({ ...r, trongSo: tp.trongSo ?? 1 });
     }
-    if (thieu.length) return { thieu: [...new Set(thieu)] };
-
+    if (thieu.length) return { thieu };
     const chiTiet = [];
     let goc = 0;
     for (const t of thanhPhan) {
       const phan = t.tiLe * t.trongSo * pt.thang;
       goc += phan;
-      chiTiet.push(thanhPhan.length > 1
-        ? `${t.moTa}, chiếm ${Math.round(t.trongSo * 100)}% → ${fmt(phan)} điểm`
+      chiTiet.push(thanhPhan.length > 1 || t.trongSo !== 1
+        ? `${t.moTa}, trọng số ${lam(t.trongSo * 100, 1)}% → ${fmt(phan)} điểm`
         : t.moTa);
     }
-    if (thanhPhan.length > 1) chiTiet.push(`Điểm theo công thức: ${fmt(goc)}/${pt.thang}`);
+    const thpt = thanhPhan.find((t) => t.toHop && t.diem30 !== undefined && t.moTa.startsWith('Điểm thi'));
+    return { goc, chiTiet, toHopThpt: thpt ? thpt.toHop : null };
+  }
+
+  function tinhPhuongThuc(input, pt) {
+    const dk = pt.dieuKien || {};
+    if (dk.ieltsToiThieu && !((so(input.ielts) ?? 0) >= dk.ieltsToiThieu)) {
+      return { thieu: [`IELTS từ ${fmt(dk.ieltsToiThieu, 1)} (điều kiện của phương thức)`] };
+    }
+
+    // Một phương thức có thể có nhiều phương án (ví dụ có hoặc không có ĐGNL).
+    const dsPA = pt.phuongAn || [{ thanhPhan: pt.thanhPhan }];
+    let chon = null;
+    const thieuDau = [];
+    for (const pa of dsPA) {
+      const r = tinhPhuongAn(input, pa.thanhPhan, pt);
+      if (r.thieu) { if (!thieuDau.length) thieuDau.push(...r.thieu); continue; }
+      r.ten = pa.ten;
+      if (pt.cachChon === 'cao-nhat') { if (!chon || r.goc > chon.goc) chon = r; }
+      else { chon = r; break; }
+    }
+    if (!chon) return { thieu: [...new Set(thieuDau)] };
+
+    const chiTiet = [];
+    if (chon.ten) chiTiet.push(`Phương án: ${chon.ten}`);
+    chiTiet.push(...chon.chiTiet);
+    if (chon.chiTiet.length > 1) chiTiet.push(`Điểm học lực: ${fmt(chon.goc)}/${pt.thang}`);
 
     let cong = 0;
     if (pt.diemCongIELTS) {
       cong = traBang(pt.diemCongIELTS, so(input.ielts)) || 0;
       if (cong) chiTiet.push(`Điểm cộng IELTS ${fmt(so(input.ielts), 1)}: +${fmt(cong)}`);
     }
-    let tong = Math.min(goc + cong, pt.thang);
+    const tong = Math.min(chon.goc + cong, pt.thang);
 
     let ut = { diem: 0 };
     if (pt.uuTien !== false) {
       ut = diemUuTien(tong, pt.thang, input);
       if (ut.diem > 0) {
-        chiTiet.push(`Điểm ưu tiên: +${fmt(ut.diem)}${ut.giam ? ` (mức ${fmt(ut.muc)} trên thang 30, giảm dần vì tổng từ 22,5 trở lên)` : ''}${pt.thang !== 30 ? `, đã quy sang thang ${pt.thang}` : ''}`);
+        chiTiet.push(`Điểm ưu tiên: +${fmt(ut.diem)}${ut.giam ? ` (giảm dần vì điểm từ 75% thang trở lên)` : ''}${pt.thang !== 30 ? `, quy từ mức ${fmt(ut.muc)} trên thang 30` : ''}`);
       }
     }
-    const diem = lam(tong + ut.diem);
-    return { diem, chiTiet };
+    return { diem: lam(tong + ut.diem), chiTiet, toHopThpt: chon.toHopThpt };
+  }
+
+  /* ---------- Phổ điểm: đổi điểm chuẩn giữa các năm theo thứ hạng ----------
+   * phoDiem[năm][tổ hợp] = { p50, p90 } (bách phân vị 50 và 90 do Bộ GD&ĐT công bố).
+   * Điểm x của năm y ứng với độ lệch z = (x − p50)/(p90 − p50) × 1,2816 (xấp xỉ chuẩn).
+   * Cùng z ở năm đích cho điểm tương đương: thí sinh đứng cùng thứ hạng.
+   */
+  const Z90 = 1.2816;
+  function quyDoiTheoPhoDiem(diem, toHop, namGoc, namDich, phoDiem) {
+    const a = ((phoDiem || {})[namGoc] || {})[toHop];
+    const b = ((phoDiem || {})[namDich] || {})[toHop];
+    if (!a || !b) return null;
+    const z = (diem - a.p50) / (a.p90 - a.p50) * Z90;
+    return Math.min(30, b.p50 + z * (b.p90 - b.p50) / Z90);
+  }
+  function namPhoDiemMoiNhat(phoDiem, toHop) {
+    const ds = Object.keys(phoDiem || {}).filter((n) => phoDiem[n][toHop]).sort();
+    return ds.length ? ds[ds.length - 1] : null;
+  }
+  // Tỉ lệ thí sinh có điểm từ x trở lên (ước lượng), dùng để báo "top bao nhiêu %".
+  function tiLeTren(diem, toHop, nam, phoDiem) {
+    const a = ((phoDiem || {})[nam] || {})[toHop];
+    if (!a) return null;
+    return 1 - phi((diem - a.p50) / (a.p90 - a.p50) * Z90);
   }
 
   // Ước lượng điểm chuẩn năm tới từ các năm trước: trung bình có trọng số, năm gần nặng hơn.
-  function uocLuongDiemChuan(lichSu, thang) {
+  function uocLuongDiemChuan(lichSu, thang, pd) {
     const nam = Object.keys(lichSu || {}).filter((k) => so(lichSu[k]) !== null).sort();
     if (!nam.length) return null;
-    const gt = nam.map((k) => so(lichSu[k]));
+    const goc = nam.map((k) => so(lichSu[k]));
+    let gt = goc, theoPhoDiem = null;
+    if (pd && pd.toHop && thang === 30) {
+      const dich = namPhoDiemMoiNhat(pd.phoDiem, pd.toHop);
+      const qd = nam.map((n, i) => quyDoiTheoPhoDiem(goc[i], pd.toHop, n, dich, pd.phoDiem));
+      if (dich && qd.some((v, i) => v !== null && nam[i] !== dich)) {
+        gt = qd.map((v, i) => (v === null ? goc[i] : v));
+        theoPhoDiem = { namDich: dich, toHop: pd.toHop, daQuyDoi: qd.map((v) => v !== null) };
+      }
+    }
     let tongW = 0, s = 0;
     gt.forEach((v, i) => { const w = i + 1; s += v * w; tongW += w; });
     const duKien = s / tongW;
@@ -201,7 +273,7 @@
       const sd = Math.sqrt(gt.reduce((a, b) => a + (b - tb) ** 2, 0) / (gt.length - 1));
       doLech = Math.max(sd, 0.015 * thang);
     }
-    return { duKien: lam(duKien), doLech, nam, gt };
+    return { duKien: lam(duKien), doLech, nam, gt: goc, quyDoi: theoPhoDiem ? gt.map((v) => lam(v)) : null, theoPhoDiem };
   }
 
   // Hàm phân phối chuẩn (xấp xỉ Abramowitz–Stegun).
@@ -228,7 +300,7 @@
   }
 
   // Đánh giá tất cả (ngành, phương thức) của một hoặc nhiều trường.
-  function danhGia(input, dsTruong, loc = {}) {
+  function danhGia(input, dsTruong, loc = {}, phoDiem = null) {
     const ketQua = [];
     for (const tr of dsTruong) {
       if (loc.truong && loc.truong !== tr.id) continue;
@@ -238,25 +310,36 @@
           const lichSu = (ng.diemChuan || {})[pt.id];
           if (!lichSu) continue;
           const r = tinhPhuongThuc(input, pt);
-          const ul = uocLuongDiemChuan(lichSu, pt.thang);
+          const ul = uocLuongDiemChuan(lichSu, pt.thang, pt.phoDiem ? { toHop: pt.phoDiem, phoDiem } : null);
+          let thuHang = null;
+          if (!r.thieu && r.toHopThpt && phoDiem) {
+            const nam = namPhoDiemMoiNhat(phoDiem, r.toHopThpt);
+            const diemThpt = tinhToHop(input, 'thpt', [r.toHopThpt], null, {}).diem30; // điểm thi thật, không thay IELTS
+            const p = nam && diemThpt !== undefined ? tiLeTren(diemThpt, r.toHopThpt, nam, phoDiem) : null;
+            if (p !== null) thuHang = { toHop: r.toHopThpt, nam, top: p, diem30: diemThpt };
+          }
           ketQua.push({
             truong: tr, nganh: ng, phuongThuc: pt,
             thieu: r.thieu || null,
             diem: r.diem ?? null,
             chiTiet: r.chiTiet || [],
-            uocLuong: ul,
+            uocLuong: ul, thuHang,
             khaNang: r.thieu ? null : khaNang(r.diem, ul)
           });
         }
       }
     }
-    ketQua.sort((a, b) => (b.khaNang ? b.khaNang.xacSuat : -1) - (a.khaNang ? a.khaNang.xacSuat : -1));
+    const xs = (r) => (r.khaNang ? Math.round(r.khaNang.xacSuat * 100) : -1);
+    const muc = (r) => (r.uocLuong ? r.uocLuong.duKien / r.phuongThuc.thang : 0);
+    // Khả năng đậu giảm dần; cùng khả năng thì ngành có điểm chuẩn cao hơn (so theo tỉ lệ thang) lên trước.
+    ketQua.sort((a, b) => xs(b) - xs(a) || muc(b) - muc(a));
     return ketQua;
   }
 
   const api = {
     MON, TO_HOP, BAI_DGNL, KHU_VUC, DOI_TUONG,
-    traBang, tinhToHop, tinhPhuongThuc, diemUuTien, uocLuongDiemChuan, khaNang, danhGia, fmt
+    traBang, tinhToHop, tinhPhuongThuc, diemUuTien, uocLuongDiemChuan, khaNang, danhGia, fmt,
+    quyDoiTheoPhoDiem, tiLeTren
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TinhDiem = api;

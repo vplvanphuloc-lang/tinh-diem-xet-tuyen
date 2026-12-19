@@ -16,7 +16,7 @@
     <span class="tab">Mùa tuyển sinh 2027</span>
     <h1>Bạn có đậu ngành mình muốn không?</h1>
     <p class="lede">Nhập điểm của bạn một lần. Trang tính điểm xét tuyển theo công thức riêng của từng trường, rồi so với điểm chuẩn các năm trước để ước lượng khả năng đậu.</p>
-    <p class="mau-canh-bao"><strong>Bản thử với dữ liệu mẫu.</strong> Tên trường là thật nhưng công thức và điểm chuẩn chỉ để minh họa, chưa phải số liệu chính thức. Đừng dùng để quyết định nguyện vọng.</p>
+    <p class="mau-canh-bao"><strong>Bản thử.</strong> Điểm chuẩn 2023 đến 2026 của 11 trường phía Nam được thu thập từ đề án và báo chí, mỗi ngành có link nguồn. Một số công thức còn tạm tính, được ghi rõ ở từng ngành. Hãy đối chiếu với đề án chính thức của trường trước khi đặt nguyện vọng.</p>
   </div>
 </header>
 
@@ -33,12 +33,19 @@
         <div class="o-mon" id="o-hocba"></div>
       </fieldset>
       <fieldset>
+        <legend>Điểm trung bình cả năm</legend>
+        <p class="goi-y">Điểm tổng kết mọi môn của từng năm, dùng cho UEH.</p>
+        <div class="o-mon">
+          <label for="tb-l10">Lớp 10<input id="tb-l10" name="tb-l10" type="number" inputmode="decimal" min="0" max="10" step="0.01" placeholder="0 đến 10"></label>
+          <label for="tb-l11">Lớp 11<input id="tb-l11" name="tb-l11" type="number" inputmode="decimal" min="0" max="10" step="0.01" placeholder="0 đến 10"></label>
+          <label for="tb-l12">Lớp 12<input id="tb-l12" name="tb-l12" type="number" inputmode="decimal" min="0" max="10" step="0.01" placeholder="0 đến 10"></label>
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>Đánh giá năng lực và IELTS</legend>
         <div class="o-mon rong">
           <label for="dgnl-hcm">ĐGNL ĐHQG-HCM (V-ACT)<input id="dgnl-hcm" name="dgnl-hcm" type="number" inputmode="decimal" min="0" max="1200" step="1" placeholder="0 đến 1200"></label>
           <label for="ielts">IELTS<input id="ielts" name="ielts" type="number" inputmode="decimal" min="0" max="9" step="0.5" placeholder="0 đến 9"></label>
-          <label for="dgnl-hsa">ĐGNL ĐHQG Hà Nội (HSA)<input id="dgnl-hsa" name="dgnl-hsa" type="number" inputmode="decimal" min="0" max="150" step="1" placeholder="0 đến 150"></label>
-          <label for="dgnl-tsa">Đánh giá tư duy (TSA)<input id="dgnl-tsa" name="dgnl-tsa" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0 đến 100"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -66,7 +73,9 @@
       <ol id="ds-ket-qua" class="ds"></ol>
       <details class="cach-uoc">
         <summary>Khả năng đậu được ước lượng thế nào?</summary>
-        <p>Điểm chuẩn dự kiến là trung bình các năm trước, năm gần nhất được tính nặng hơn. Mức dao động lấy từ độ chênh giữa các năm (ít nhất 1,5% thang điểm). Khả năng đậu là xác suất điểm của bạn cao hơn điểm chuẩn năm tới nếu điểm chuẩn dao động như các năm trước. Con số không bao giờ là 0% hay 100%, vì điểm chuẩn mỗi năm phụ thuộc số hồ sơ, chỉ tiêu và độ khó đề.</p>
+        <p>Điểm chuẩn dự kiến là trung bình các năm trước, năm gần nhất được tính nặng hơn. Chỉ những năm cùng cách tính mới được so với nhau; năm dùng cách tính cũ được ghi riêng để tham khảo.</p>
+        <p>Với phương thức chỉ dùng điểm thi THPT, điểm chuẩn mỗi năm được đổi sang thứ hạng phần trăm bằng phổ điểm của Bộ GD&ĐT (bách phân vị 50 và 90 của tổ hợp), rồi đổi ngược lại theo phổ điểm mới nhất. Nhờ vậy năm đề khó và năm đề dễ được so trên cùng một mặt bằng. Khi Bộ công bố phổ điểm năm nay (thường đầu tháng 7), dữ liệu phổ điểm được cập nhật và dự đoán tự điều chỉnh theo.</p>
+        <p> Mức dao động lấy từ độ chênh giữa các năm (ít nhất 1,5% thang điểm). Khả năng đậu là xác suất điểm của bạn cao hơn điểm chuẩn năm tới nếu điểm chuẩn dao động như các năm trước. Con số không bao giờ là 0% hay 100%, vì điểm chuẩn mỗi năm phụ thuộc số hồ sơ, chỉ tiêu và độ khó đề.</p>
         <p>Điểm ưu tiên khu vực và đối tượng theo quy chế từ năm 2025: tổng điểm từ 22,5 trở lên (thang 30) thì ưu tiên giảm dần theo công thức (30 − tổng điểm) ÷ 7,5 × mức ưu tiên.</p>
       </details>
     </section>
@@ -74,17 +83,24 @@
 </main>
 
 <footer class="band chan">
-  <div class="khung">Dữ liệu mẫu cập nhật ngày 19/12/2026. Khi có đề án tuyển sinh 2027 của từng trường, dữ liệu sẽ được thay bằng số liệu chính thức kèm đường dẫn nguồn.</div>
+  <div class="khung">Dữ liệu cập nhật ngày 19/12/2026 từ đề án tuyển sinh 2026 và điểm chuẩn đã công bố. Phổ điểm: bách phân vị 2025 và 2026 do Bộ GD&amp;ĐT công bố. Khi có đề án 2027 và phổ điểm 2027, dữ liệu sẽ được cập nhật.</div>
 </footer>
 
 <script src="js/tinh-diem.js"></script>
 <script src="js/du-lieu.js"></script>
-<!-- Mỗi trường một file. Thêm trường mới: tạo file trong data/truong/ rồi thêm một dòng ở đây. -->
+<!-- Phổ điểm theo năm và dữ liệu mỗi trường (một file mỗi trường, sinh bởi tools/tao-du-lieu.py). -->
+<script src="data/pho-diem.js"></script>
 <script src="data/truong/bk-hcm.js"></script>
 <script src="data/truong/uit.js"></script>
+<script src="data/truong/uel.js"></script>
+<script src="data/truong/hcmus.js"></script>
+<script src="data/truong/hcmiu.js"></script>
 <script src="data/truong/ueh.js"></script>
-<script src="data/truong/tdtu.js"></script>
 <script src="data/truong/ump.js"></script>
+<script src="data/truong/tdtu.js"></script>
+<script src="data/truong/hcmue.js"></script>
+<script src="data/truong/hcmute.js"></script>
+<script src="data/truong/ctu.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

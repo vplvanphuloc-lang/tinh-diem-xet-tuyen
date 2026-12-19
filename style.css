@@ -65,3 +65,8 @@ summary{cursor:pointer;color:var(--xanh);font-weight:600;min-height:32px;display
 .chan{font-size:14px;color:var(--mo);border-top:1px solid var(--vien)}
 @media(max-width:600px){.kq{grid-template-columns:minmax(0,1fr)}.so{text-align:start}}
 @media(prefers-reduced-motion:no-preference){.vach i{transition:width .25s}}
+.qd{color:var(--xanh)}.cu{font-style:italic}
+.thu-hang{grid-column:1/-1;margin:0;font-size:14px}
+.thu-hang b{color:var(--xanh)}
+.luu-y-tieu-de{font-weight:600;margin:8px 0 0}
+.nguon{margin:6px 0 0;color:var(--mo)}.nguon a{color:var(--xanh)}
